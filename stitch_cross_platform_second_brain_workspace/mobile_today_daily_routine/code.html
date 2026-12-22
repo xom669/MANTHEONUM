@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainOS — Mobile Today &amp; Daily Routine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#121212',
+        'on-surface': '#F4F4F0',
+        'surface-container-low': '#181818',
+        'on-surface-container-low': '#F4F4F0',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#F4F4F0',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-container-high': '#F4F4F0',
+        'on-surface-muted': '#ADABAA',
+        'outline': '#474646',
+        'outline-variant': '#313030',
+        'coral': '#F26B57',
+        'on-coral': '#121212',
+        'coral-container': '#F78574',
+        'on-coral-container': '#121212',
+        'purple': '#6F63F6',
+        'on-purple': '#0A0A0A',
+        'yellow': '#FFC857',
+        'on-yellow': '#121212',
+        'sky': '#A9E4F2',
+        'on-sky': '#121212',
+        'sage': '#C4D1C3',
+        'on-sage': '#121212',
+        'pill-light': '#F4F4F0',
+        'on-pill-light': '#121212',
+        'pill-dark': '#121212',
+        'on-pill-dark': '#F4F4F0',
+        'success': '#C4D1C3',
+        'on-success': '#121212',
+        'warning': '#FFC857',
+        'on-warning': '#121212',
+        'error': '#FF5449',
+        'on-error': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Narrow"', 'sans-serif'],
+        'headline': ['"Archivo Narrow"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '30px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes rgbAura {
+      0% {
+        border-color: rgb(255, 64, 129);
+        box-shadow: 0 0 10px rgba(255, 64, 129, 0.85), 0 0 24px rgba(111, 99, 246, 0.65);
+      }
+      33% {
+        border-color: rgb(0, 229, 255);
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.9), 0 0 26px rgba(255, 200, 87, 0.65);
+      }
+      66% {
+        border-color: rgb(168, 255, 96);
+        box-shadow: 0 0 12px rgba(168, 255, 96, 0.85), 0 0 26px rgba(242, 107, 87, 0.7);
+      }
+      100% {
+        border-color: rgb(255, 64, 129);
+        box-shadow: 0 0 10px rgba(255, 64, 129, 0.85), 0 0 24px rgba(111, 99, 246, 0.65);
+      }
+    }
+    .rgb-aura-task {
+      border-width: 2px;
+      border-style: solid;
+      animation: rgbAura 3.5s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface flex flex-col gap-gutter-md px-gutter-lg pt-gutter-lg pb-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Bar -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="images/image_1.png" alt="Alex avatar" class="w-10 h-10 rounded-full object-cover border border-outline">
+        <div>
+          <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Hi, Alex!</p>
+          <p class="font-mono text-mono-sm text-sage tabular-nums" data-design-text-token="mono-sm">PC Synced • Live</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Search workspace" class="w-10 h-10 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          <span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-coral border border-pill-light"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Full-Width Workspace Selector Pill -->
+    <button type="button" class="w-full flex items-center justify-between px-gutter-lg py-gutter-md rounded-full bg-pill-light text-on-pill-light font-label text-label-lg">
+      <span class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">psychology</span>
+        <span data-design-text-token="label-lg">Personal Brain • Sun, Dec 20</span>
+      </span>
+      <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+    </button>
+
+    <!-- Main Mobile Bento Stack -->
+    <main class="flex flex-col gap-gutter-md pb-20">
+
+      <!-- "Did you do this?" Timed Notification Card -->
+      <section class="rounded-xl bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-md bg-yellow text-on-yellow flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">alarm</span>
+            </span>
+            <div>
+              <h1 class="font-headline text-headline-md uppercase text-on-surface" data-design-text-token="headline-md">DID YOU DO THIS?</h1>
+              <p class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">15:00 • Review Q4 Notes</p>
+            </div>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high font-mono text-mono-sm text-yellow tabular-nums" data-design-text-token="mono-sm">25m</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+          <button type="button" data-mobile-nudge="Done" class="flex-1 py-gutter-sm rounded-full bg-coral text-on-coral font-label text-label-sm">
+            <span data-design-text-token="label-sm">Done</span>
+          </button>
+          <button type="button" data-mobile-nudge="Snoozed 15m" class="flex-1 py-gutter-sm rounded-full bg-surface-container-high text-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Snooze</span>
+          </button>
+          <button type="button" data-mobile-nudge="Skipped" class="flex-1 py-gutter-sm rounded-full bg-surface-container-high text-on-surface-muted font-label text-label-sm">
+            <span data-design-text-token="label-sm">Skip</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CORAL CARD: TODAY'S ROUTINE & PROGRESS RING -->
+      <section class="rounded-xl bg-coral text-on-coral p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-lg-mobile uppercase" data-design-text-token="headline-lg-mobile">TODAY&#39;S ROUTINE</h2>
+            <p class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">14d streak • Auto-resets daily</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="mob-pct" class="px-gutter-md py-gutter-xs rounded-full bg-pill-dark text-on-pill-dark font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">75%</span>
+          </div>
+        </div>
+
+        <ul class="flex flex-col gap-gutter-sm">
+          <li class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-coral-container text-on-coral-container">
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" data-mob-check="true" aria-label="Toggle Morning Stretch" class="mob-task-btn w-6 h-6 rounded-full bg-pill-dark text-on-pill-dark flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check</span>
+              </button>
+              <span class="text-body-md line-through opacity-75" data-design-text-token="body-md">Morning Stretch</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">07:30</span>
+          </li>
+
+          <li class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-coral-container text-on-coral-container">
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" data-mob-check="true" aria-label="Toggle Triage Shared Links" class="mob-task-btn w-6 h-6 rounded-full bg-pill-dark text-on-pill-dark flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check</span>
+              </button>
+              <span class="text-body-md line-through opacity-75" data-design-text-token="body-md">Triage Shared Links</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">09:00</span>
+          </li>
+
+          <li class="rgb-aura-task flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-surface-container text-on-surface">
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" data-mob-check="false" aria-label="Toggle Review Q4 Notes" class="mob-task-btn w-6 h-6 rounded-full border-2 border-sky flex items-center justify-center">
+                <span class="material-symbols-outlined text-body-sm hidden" aria-hidden="true">check</span>
+              </button>
+              <span class="text-body-md font-semibold" data-design-text-token="body-md">Review Q4 Notes</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-yellow text-on-yellow font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+              <span class="font-mono text-mono-sm text-sky tabular-nums" data-design-text-token="mono-sm">15:00</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- PURPLE CARD: WEEKLY MOMENTUM -->
+      <section class="rounded-xl bg-purple text-on-purple p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-lg-mobile uppercase" data-design-text-token="headline-lg-mobile">WEEKLY MOMENTUM</h2>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-pill-light text-on-pill-light font-label text-label-sm" data-design-text-token="label-sm">this week</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-gutter-xs text-center">
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">M</span>
+            <span class="w-8 h-8 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">78</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">T</span>
+            <span class="w-8 h-8 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">82</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">W</span>
+            <span class="w-8 h-8 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">91</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">T</span>
+            <span class="w-8 h-8 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">88</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">F</span>
+            <span class="w-8 h-8 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">95</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">S</span>
+            <span class="w-8 h-8 rounded-full bg-pill-light text-on-pill-light flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">84</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span class="font-label text-label-sm font-semibold" data-design-text-token="label-sm">S</span>
+            <span class="w-8 h-8 rounded-full bg-pill-dark text-on-pill-dark flex items-center justify-center font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">75</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAGE CARD: QUICK NOTE & SYNCED CAPTURE -->
+      <section class="rounded-xl bg-sage text-on-sage p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-lg-mobile uppercase" data-design-text-token="headline-lg-mobile">QUICK NOTE</h2>
+          <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Instantly on PC</span>
+        </div>
+        <div class="rounded-md bg-surface-container text-on-surface-container p-gutter-md">
+          <p class="text-body-md" data-design-text-token="body-md">
+            Idea: Group saved YouTube summaries under /Learning/Python-AI with auto-tags.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Nav Pill -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-sm rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm flex items-center justify-around z-40">
+      <a href="#today" aria-current="page" aria-label="Today" class="w-11 h-10 rounded-full bg-sky text-on-sky flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+      </a>
+      <a href="#folders" aria-label="Folders" class="w-11 h-10 rounded-full text-on-surface-muted flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+      </a>
+      <a href="#capture" aria-label="Share Capture" class="w-11 h-10 rounded-full text-on-surface-muted flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+      </a>
+      <a href="#ai-lead" aria-label="AI Lead" class="w-11 h-10 rounded-full text-on-surface-muted flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.mob-task-btn');
+      var pctEl = document.getElementById('mob-pct');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var done = btn.getAttribute('data-mob-check') === 'true';
+          var next = !done;
+          btn.setAttribute('data-mob-check', String(next));
+          var icon = btn.querySelector('.material-symbols-outlined');
+          var label = btn.parentElement.querySelector('span:last-child');
+          if (next) {
+            btn.className = 'mob-task-btn w-6 h-6 rounded-full bg-pill-dark text-on-pill-dark flex items-center justify-center';
+            if (icon) icon.classList.remove('hidden');
+            if (label) label.classList.add('line-through', 'opacity-75');
+          } else {
+            btn.className = 'mob-task-btn w-6 h-6 rounded-full border-2 border-pill-dark flex items-center justify-center';
+            if (icon) icon.classList.add('hidden');
+            if (label) label.classList.remove('line-through', 'opacity-75');
+          }
+          var count = 0;
+          btns.forEach(function (b) { if (b.getAttribute('data-mob-check') === 'true') count++; });
+          if (pctEl) pctEl.textContent = Math.round((count / btns.length) * 100) + '%';
+        });
+      });
+    })();
+  </script>
+
+
+
+</body></html>

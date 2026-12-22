@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrainOS — Mobile Share-to-Folder Capture</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#121212',
+        'on-surface': '#F4F4F0',
+        'surface-container-low': '#181818',
+        'on-surface-container-low': '#F4F4F0',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#F4F4F0',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-container-high': '#F4F4F0',
+        'on-surface-muted': '#ADABAA',
+        'outline': '#474646',
+        'outline-variant': '#313030',
+        'coral': '#F26B57',
+        'on-coral': '#121212',
+        'coral-container': '#F78574',
+        'on-coral-container': '#121212',
+        'purple': '#6F63F6',
+        'on-purple': '#0A0A0A',
+        'yellow': '#FFC857',
+        'on-yellow': '#121212',
+        'sky': '#A9E4F2',
+        'on-sky': '#121212',
+        'sage': '#C4D1C3',
+        'on-sage': '#121212',
+        'pill-light': '#F4F4F0',
+        'on-pill-light': '#121212',
+        'pill-dark': '#121212',
+        'on-pill-dark': '#F4F4F0',
+        'success': '#C4D1C3',
+        'on-success': '#121212',
+        'warning': '#FFC857',
+        'on-warning': '#121212',
+        'error': '#FF5449',
+        'on-error': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'card-pad': '20px',
+        'page-margin': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Narrow"', 'sans-serif'],
+        'headline': ['"Archivo Narrow"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '30px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface-container-low flex flex-col justify-end" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Source App Context (YouTube App behind Share Sheet) -->
+    <div class="px-gutter-lg py-gutter-xl flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-coral" aria-hidden="true">play_circle</span>
+        <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">YouTube • Share Sheet</span>
+      </div>
+      <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">iOS / Android</span>
+    </div>
+
+    <!-- System Share-to-Folder Bottom Sheet -->
+    <main class="rounded-t-2xl bg-surface-container border-t border-outline p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Sheet Handle + Header -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span class="w-10 h-1 rounded-full bg-outline"></span>
+        <div class="w-full flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-purple text-on-purple flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">bookmark_add</span>
+            </span>
+            <h1 class="font-headline text-headline-lg-mobile uppercase text-on-surface" data-design-text-token="headline-lg-mobile">SAVE TO BRAINOS</h1>
+          </div>
+          <button type="button" aria-label="Close share sheet" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-muted flex items-center justify-center">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rich Link Preview Card (Sky Blue Accent) -->
+      <article class="rounded-lg bg-sky text-on-sky p-gutter-md flex items-center gap-gutter-md">
+        <img src="images/image_1.png" alt="Async Python video thumbnail" class="w-24 h-16 rounded object-cover shrink-0">
+        <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">youtube.com • 12:40</span>
+          <h2 class="font-title text-title-md leading-tight" data-design-text-token="title-md">Async Python Patterns &amp; Task Queues</h2>
+        </div>
+      </article>
+
+      <!-- AI Lead Auto-Suggest Folder Pill -->
+      <div class="flex items-center justify-between gap-gutter-sm rounded-lg bg-yellow text-on-yellow px-gutter-md py-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">auto_awesome</span>
+          <span class="font-label text-label-sm truncate" data-design-text-token="label-sm">AI Lead suggests: /Learning/Python-AI</span>
+        </div>
+        <button id="apply-ai-folder" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-pill-dark text-on-pill-dark font-label text-label-sm shrink-0">
+          <span data-design-text-token="label-sm">Applied</span>
+        </button>
+      </div>
+
+      <!-- Folder Picker List -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">Destination Folder</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <button type="button" data-folder-opt="/Learning/Python-AI" class="folder-opt flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-purple text-on-purple">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">folder</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">/Learning/Python-AI</span>
+            </span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+          </button>
+
+          <button type="button" data-folder-opt="/Design/Systems" class="folder-opt flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-surface-container-high text-on-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-md text-sky" aria-hidden="true">folder</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">/Design/Systems</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">18 items</span>
+          </button>
+
+          <button type="button" data-folder-opt="/Inbox/Unsorted" class="folder-opt flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-surface-container-high text-on-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-md text-sage" aria-hidden="true">inbox</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">/Inbox/Unsorted</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">4 items</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tags & Quick Note -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline font-label text-label-sm text-sky" data-design-text-token="label-sm">#python</span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline font-label text-label-sm text-sage" data-design-text-token="label-sm">#video-summary</span>
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">+ Add tag</span>
+        </div>
+        <input type="text" placeholder="Add a quick note block (syncs to PC)..." class="w-full rounded-md bg-surface-container-high border border-outline-variant px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder-on-surface-muted focus:ring-sky focus:border-sky">
+      </section>
+
+      <!-- Primary Action -->
+      <div class="flex flex-col gap-gutter-xs">
+        <button id="save-sync-btn" type="button" class="w-full py-gutter-md rounded-full bg-coral text-on-coral font-label text-label-lg flex items-center justify-center gap-gutter-sm transition-transform duration-state-change active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">sync</span>
+          <span id="save-sync-label" data-design-text-token="label-lg">Save to Folder &amp; Sync to PC</span>
+        </button>
+        <p class="text-center font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">
+          AI Lead will auto-summarize video on save
+        </p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var opts = document.querySelectorAll('.folder-opt');
+      opts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          opts.forEach(function (o) {
+            o.className = 'folder-opt flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-surface-container-high text-on-surface';
+          });
+          opt.className = 'folder-opt flex items-center justify-between px-gutter-md py-gutter-sm rounded-md bg-purple text-on-purple';
+        });
+      });
+
+      var saveBtn = document.getElementById('save-sync-btn');
+      var saveLabel = document.getElementById('save-sync-label');
+      if (saveBtn && saveLabel) {
+        saveBtn.addEventListener('click', function () {
+          saveLabel.textContent = 'Saved & Synced to PC (2ms)';
+          saveBtn.className = 'w-full py-gutter-md rounded-full bg-sage text-on-sage font-label text-label-lg flex items-center justify-center gap-gutter-sm';
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>
