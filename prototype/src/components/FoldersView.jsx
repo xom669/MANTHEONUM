@@ -323,11 +323,24 @@ export function FoldersView({
                   <ArrowLeft size={16} />
                 </button>
               )}
-              <div>
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <span className="mono-sm" style={{ color: 'var(--sky)' }}>
                   {activeItem.type.toUpperCase()} • /{activeFolder?.name}
                 </span>
-                <h2 className="title-md" style={{ marginTop: 2 }}>{activeItem.title}</h2>
+                <input
+                  aria-label="Item title"
+                  value={activeItem.title}
+                  onChange={(e) => onUpdateItemMeta(activeItem.id, { title: e.target.value })}
+                  className="title-md"
+                  style={{
+                    marginTop: 2,
+                    width: '100%',
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    outline: 'none',
+                  }}
+                />
               </div>
             </div>
 

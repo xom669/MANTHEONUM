@@ -56,6 +56,7 @@ export default function App() {
 
   const [addTaskOpen, setAddTaskOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [captureMode, setCaptureMode] = useState('link');
   const [captureDefaultFolder, setCaptureDefaultFolder] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileAddMenu, setMobileAddMenu] = useState(false);
@@ -123,6 +124,7 @@ export default function App() {
       } else if (mod && e.shiftKey && e.key.toLowerCase() === 's') {
         e.preventDefault();
         setCaptureDefaultFolder(null);
+        setCaptureMode('link');
         setCaptureOpen(true);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
@@ -306,6 +308,12 @@ export default function App() {
           onOpenAddTask={() => setAddTaskOpen(true)}
           onOpenCapture={() => {
             setCaptureDefaultFolder(null);
+            setCaptureMode('link');
+            setCaptureOpen(true);
+          }}
+          onOpenNewNote={() => {
+            setCaptureDefaultFolder(null);
+            setCaptureMode('note');
             setCaptureOpen(true);
           }}
           onOpenFolders={(folderId) => {
@@ -373,6 +381,7 @@ export default function App() {
           }}
           onOpenCapture={(fid) => {
             setCaptureDefaultFolder(fid || null);
+            setCaptureMode('link');
             setCaptureOpen(true);
           }}
           onCreateNote={(fid) => {
@@ -544,6 +553,7 @@ export default function App() {
         isMobile={isMobile}
         folders={db.folders}
         defaultFolderId={captureDefaultFolder}
+        initialMode={captureMode}
         onClose={() => setCaptureOpen(false)}
         onSave={(payload) => {
           let created = null;
@@ -597,12 +607,25 @@ export default function App() {
               type="button"
               onClick={() => {
                 setMobileAddMenu(false);
+                setCaptureMode('note');
+                setCaptureOpen(true);
+              }}
+              className="pill pill-sage"
+              style={{ justifyContent: 'center', minHeight: 48, fontSize: 14 }}
+            >
+              <Plus size={16} /> New Note
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileAddMenu(false);
+                setCaptureMode('link');
                 setCaptureOpen(true);
               }}
               className="pill pill-purple"
               style={{ justifyContent: 'center', minHeight: 48, fontSize: 14 }}
             >
-              <Plus size={16} /> Share-to-Folder Link / Note
+              <Plus size={16} /> Share-to-Folder Link
             </button>
           </div>
         </div>
@@ -795,6 +818,7 @@ export default function App() {
             aria-label="Quick capture (Ctrl+Shift+S)"
             onClick={() => {
               setCaptureDefaultFolder(null);
+              setCaptureMode('link');
               setCaptureOpen(true);
             }}
             className="rail-add-btn"
@@ -853,6 +877,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setCaptureDefaultFolder(null);
+                setCaptureMode('link');
                 setCaptureOpen(true);
               }}
               className="pill pill-purple"

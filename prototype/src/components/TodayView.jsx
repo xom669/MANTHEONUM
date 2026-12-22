@@ -42,6 +42,7 @@ export function TodayView({
   onDeleteTask,
   onOpenAddTask,
   onOpenCapture,
+  onOpenNewNote,
   onOpenFolders,
   onOpenItem,
   onSaveQuickNote,
@@ -593,15 +594,25 @@ export function TodayView({
           <h2 className="title-lg">QUICK NOTE</h2>
           <span className="mono-sm">Local-first • Auto-saved</span>
         </div>
-        <button
-          type="button"
-          aria-label="Open note in Folders"
-          onClick={() => (firstNote ? onOpenItem(firstNote) : onOpenFolders())}
-          className="icon-circle"
-          style={{ background: 'var(--pill-dark)', color: 'var(--on-pill-dark)' }}
-        >
-          <ArrowUpRight size={16} />
-        </button>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={onOpenNewNote}
+            className="pill pill-dark"
+            style={{ minHeight: 34 }}
+          >
+            <Plus size={14} /> New Note
+          </button>
+          <button
+            type="button"
+            aria-label="Open note in Folders"
+            onClick={() => (firstNote ? onOpenItem(firstNote) : onOpenFolders())}
+            className="icon-circle"
+            style={{ background: 'var(--pill-dark)', color: 'var(--on-pill-dark)' }}
+          >
+            <ArrowUpRight size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="nested-box" style={{ background: 'var(--card)', color: 'var(--text)', display: 'flex', flexDirection: 'column', gap: 8 }}>
