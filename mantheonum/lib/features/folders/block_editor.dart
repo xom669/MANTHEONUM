@@ -61,7 +61,7 @@ class BlockEditor extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: MantheonumColors.raised,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: MantheonumColors.sky.withOpacity(0.35)),
+                  border: Border.all(color: MantheonumColors.sky.withValues(alpha: 0.35)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

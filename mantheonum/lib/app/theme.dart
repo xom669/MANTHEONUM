@@ -64,7 +64,7 @@ class MantheonumTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: MantheonumColors.surface,
       fontFamily: bodyFont,
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: MantheonumColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(

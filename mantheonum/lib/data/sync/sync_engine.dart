@@ -41,6 +41,7 @@ class SyncEngine {
 
   bool _isSyncing = false;
   bool _pendingAnotherPass = false;
+  Future<void>? _activeSyncFuture;
   bool _isOnline = true;
   int _consecutiveFailures = 0;
   SyncStatus _currentStatus = const SyncStatus(phase: SyncPhase.localOnly);
@@ -111,60 +112,68 @@ class SyncEngine {
     return syncNow();
   }
 
-  Future<void> syncNow({bool pullOnly = false}) async {
+  Future<void> syncNow({bool pullOnly = false}) {
     final remote = _remote;
     if (remote == null || !remote.isConfigured || remote.currentUserId == null) {
       _emitPhase(SyncPhase.localOnly);
-      return;
+      return Future.value();
     }
     if (!_isOnline) {
       _emitPhase(SyncPhase.offline);
-      return;
+      return Future.value();
     }
-    if (_isSyncing) {
+    if (_isSyncing && _activeSyncFuture != null) {
       _pendingAnotherPass = true;
-      return;
+      return _activeSyncFuture!;
     }
 
+    final future = _runSyncLoop(remote, pullOnly: pullOnly);
+    _activeSyncFuture = future;
+    return future;
+  }
+
+  Future<void> _runSyncLoop(RemoteSyncDataSource remote, {required bool pullOnly}) async {
     _isSyncing = true;
     _emitPhase(SyncPhase.syncing);
-
     try {
-      if (!pullOnly) {
-        await _pushOutbox(remote);
-      }
-      await _pullIncremental(remote);
+      do {
+        _pendingAnotherPass = false;
+        try {
+          if (!pullOnly) {
+            await _pushOutbox(remote);
+          }
+          await _pullIncremental(remote);
 
-      _consecutiveFailures = 0;
-      final now = DateTime.now().toUtc();
-      await _db.updateSyncCursor(lastSyncedAt: now, clearError: true);
-      final remaining = (await _db.fetchPendingOutbox(limit: 1)).length;
-      _updateStatus(
-        SyncStatus(
-          phase: SyncPhase.synced,
-          queuedCount: remaining,
-          lastSyncedAt: now,
-          isOnline: _isOnline,
-        ),
-      );
-    } catch (e) {
-      _consecutiveFailures++;
-      final msg = e.toString();
-      await _db.updateSyncCursor(lastError: msg);
-      _updateStatus(
-        _currentStatus.copyWith(
-          phase: _isOnline ? SyncPhase.error : SyncPhase.offline,
-          lastError: msg,
-          isOnline: _isOnline,
-        ),
-      );
-      _scheduleBackoffRetry();
+          _consecutiveFailures = 0;
+          final now = DateTime.now().toUtc();
+          await _db.updateSyncCursor(lastSyncedAt: now, clearError: true);
+          final remaining = (await _db.fetchPendingOutbox(limit: 1)).length;
+          _updateStatus(
+            SyncStatus(
+              phase: SyncPhase.synced,
+              queuedCount: remaining,
+              lastSyncedAt: now,
+              isOnline: _isOnline,
+            ),
+          );
+        } catch (e) {
+          _consecutiveFailures++;
+          final msg = e.toString();
+          await _db.updateSyncCursor(lastError: msg);
+          _updateStatus(
+            _currentStatus.copyWith(
+              phase: _isOnline ? SyncPhase.error : SyncPhase.offline,
+              lastError: msg,
+              isOnline: _isOnline,
+            ),
+          );
+          _scheduleBackoffRetry();
+          _pendingAnotherPass = false;
+        }
+      } while (_pendingAnotherPass && _isOnline);
     } finally {
       _isSyncing = false;
-      if (_pendingAnotherPass) {
-        _pendingAnotherPass = false;
-        unawaited(syncNow());
-      }
+      _activeSyncFuture = null;
     }
   }
 

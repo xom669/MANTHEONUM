@@ -93,7 +93,7 @@ class _FolderTreeSidebarState extends ConsumerState<FolderTreeSidebar> {
           margin: EdgeInsets.only(left: depth * 14.0, top: 2),
           decoration: BoxDecoration(
             color: highlight
-                ? MantheonumColors.purple.withOpacity(0.25)
+                ? MantheonumColors.purple.withValues(alpha: 0.25)
                 : (isSelected ? MantheonumColors.raised : Colors.transparent),
             borderRadius: BorderRadius.circular(8),
           ),

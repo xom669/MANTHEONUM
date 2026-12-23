@@ -93,7 +93,7 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell> with WidgetsBindi
                         selectedIndex: _tabIndex,
                         onDestinationSelected: (i) => setState(() => _tabIndex = i),
                         labelType: NavigationRailLabelType.all,
-                        indicatorColor: MantheonumColors.sky.withOpacity(0.18),
+                        indicatorColor: MantheonumColors.sky.withValues(alpha: 0.18),
                         leading: Padding(
                           padding: const EdgeInsets.only(top: 12, bottom: 16),
                           child: Column(

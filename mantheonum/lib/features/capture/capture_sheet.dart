@@ -183,7 +183,7 @@ class _CaptureFormState extends ConsumerState<_CaptureForm> {
           const SizedBox(height: 10),
           if (folders.isNotEmpty)
             DropdownButtonFormField<String?>(
-              value: _selectedFolderId,
+              initialValue: _selectedFolderId,
               decoration: const InputDecoration(labelText: 'Destination folder'),
               items: [
                 const DropdownMenuItem(value: null, child: Text('📥 Inbox (Default)')),

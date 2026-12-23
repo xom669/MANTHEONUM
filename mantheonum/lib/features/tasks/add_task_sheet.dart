@@ -94,7 +94,7 @@ class _AddTaskFormState extends ConsumerState<_AddTaskForm> {
                 ChoiceChip(
                   label: Text(entry.value),
                   selected: _kind == entry.key,
-                  selectedColor: MantheonumColors.coral.withOpacity(0.25),
+                  selectedColor: MantheonumColors.coral.withValues(alpha: 0.25),
                   onSelected: (_) => setState(() => _kind = entry.key),
                 ),
             ],

@@ -11,10 +11,9 @@ import 'package:mantheonum/data/sync/sync_engine.dart';
 import 'package:mantheonum/data/sync/sync_status.dart';
 
 class _FakeRemote implements RemoteSyncDataSource {
-  _FakeRemote({this.onPush, this.onPull});
+  _FakeRemote({this.onPush});
 
   final Future<RemoteMutationResult> Function(String table, String id, String op, int baseVersion, Map<String, dynamic> payload)? onPush;
-  final Future<Map<String, List<Map<String, dynamic>>>> Function(int seq)? onPull;
   final List<String> pushedOrder = [];
 
   @override
@@ -51,7 +50,6 @@ class _FakeRemote implements RemoteSyncDataSource {
 
   @override
   Future<Map<String, List<Map<String, dynamic>>>> pullSince(int lastServerSeq) async {
-    if (onPull != null) return onPull!(lastServerSeq);
     return {};
   }
 
@@ -135,6 +133,20 @@ void main() {
     final remote = _FakeRemote(
       onPush: (table, id, op, baseVersion, payload) async {
         final now = DateTime.now().toUtc().toIso8601String();
+        if (table != 'blocks') {
+          return RemoteMutationResult(
+            status: 'applied',
+            row: {
+              ...payload,
+              'id': id,
+              'user_id': 'user-1',
+              'version': baseVersion + 1,
+              'server_seq': 1,
+              'created_at': now,
+              'updated_at': now,
+            },
+          );
+        }
         return RemoteMutationResult(
           status: 'conflict_forked',
           serverRow: {

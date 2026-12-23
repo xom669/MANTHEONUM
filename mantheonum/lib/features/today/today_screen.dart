@@ -145,7 +145,7 @@ class TodayScreen extends ConsumerWidget {
 
     final remindersCard = BentoCard(
       borderColor: dueReminders.isNotEmpty
-          ? MantheonumColors.yellow.withOpacity(0.55)
+          ? MantheonumColors.yellow.withValues(alpha: 0.55)
           : MantheonumColors.border,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
