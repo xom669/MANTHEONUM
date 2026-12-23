@@ -1,0 +1,63 @@
+name: mantheonum
+description: "MANTHEONUM — offline-first personal productivity and second-brain workspace for Windows, macOS, and Android."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  drift: ^2.20.3
+  sqlite3_flutter_libs: ^0.5.24
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  supabase_flutter: ^2.8.0
+  connectivity_plus: ^6.1.0
+  crypto: ^3.0.5
+  flutter_local_notifications: ^17.2.4
+  timezone: ^0.9.4
+  file_picker: ^8.1.4
+  url_launcher: ^6.3.1
+  share_plus: ^10.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ^2.20.3
+  build_runner: ^2.4.13
+  msix: ^3.16.8
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+  fonts:
+    - family: ArchivoNarrow
+      fonts:
+        - asset: assets/fonts/ArchivoNarrow-Bold.ttf
+          weight: 700
+    - family: Commissioner
+      fonts:
+        - asset: assets/fonts/Commissioner-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Commissioner-SemiBold.ttf
+          weight: 600
+    - family: RedHatMono
+      fonts:
+        - asset: assets/fonts/RedHatMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/RedHatMono-SemiBold.ttf
+          weight: 600
+
+# Option B for Windows packaging: `dart run msix:create`
+msix_config:
+  display_name: MANTHEONUM
+  publisher_display_name: MANTHEONUM
+  identity_name: com.mantheonum.app
+  msix_version: 0.1.0.0
+  capabilities: internetClient

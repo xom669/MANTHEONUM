@@ -1,0 +1,7 @@
+# Copy to mantheonum/android/key.properties (gitignored!) before building release APKs:
+#   flutter build apk --release
+#   flutter build apk --split-per-abi
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=mantheonum
+storeFile=/absolute/path/to/mantheonum-release.jks

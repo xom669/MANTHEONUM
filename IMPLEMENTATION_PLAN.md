@@ -1,6 +1,6 @@
 # MANTHEONUM — Implementation Plan
 
-> **Current Status:** Interactive Web Prototype Complete (`prototype/`, pushed to `xom669/MANTHEONUM`)  
+> **Current Status:** Interactive Web Prototype Complete (`prototype/`) & Native Flutter + Supabase Scaffold Complete (`mantheonum/`, pending Flutter SDK for codegen/analyze/test/native builds)  
 > **Target Native Platforms:** Windows, macOS, and Android (from one codebase)
 
 ---
@@ -154,9 +154,9 @@ mantheonum/
 | Phase | Scope | Exit Criteria |
 |---|---|---|
 | **Phase 0 (Done)** | Specs + Stitch mockups + React/Vite prototype (`prototype/`) | 9/9 unit tests, 0 lint warnings, production build, browser verification, pushed to GitHub. |
-| **Phase 1 — Skeleton** | Install Flutter SDK + VS C++ + Android SDK; project, bundled fonts, theme, adaptive shell | Runs cleanly on Windows and Android. |
-| **Phase 2 — Offline Tasks** | Drift SQLite tables, `once`/`range`/`daily` schedule engine, Today bento, streaks | Date-rule & streak unit tests pass offline. |
-| **Phase 3 — Reminders** | Scheduled OS notifications (`Done` / `Snooze` / `Skip`), reboot & battery guidance | Reminders fire reliably with app closed. |
-| **Phase 4 — Folders, Notes & Capture** | Collapsible `Favorites`/`Private` tree, block editor, 25 MB files, Android share intent, `Ctrl+Shift+S` hotkey | YouTube & Instagram links, notes, and files save offline in `<= 2` taps. |
-| **Phase 5 — Cloud Sync (Supabase)** | Auth, Postgres migrations, RLS, Storage bucket, ordered outbox push + Realtime `server_seq` pull | Two devices stay in live parity; offline edits merge cleanly; RLS verified. |
-| **Phase 6 — Search, Export & Installers** | `Ctrl+K` search, Settings, JSON export, Windows `.msi`/`.msix`, macOS `.dmg`, Android `.apk` | All target installers built and smoke-tested. |
+| **Phase 1 — Skeleton** | Install Flutter SDK + VS C++ + Android SDK; project, bundled fonts, theme, adaptive shell | Code scaffolded in `mantheonum/`; awaiting SDK install + `.ttf` font files + `flutter create .`. |
+| **Phase 2 — Offline Tasks** | Drift SQLite tables, `once`/`range`/`daily` schedule engine, Today bento, streaks | Implemented in `lib/data/` + `test/task_engine_test.dart`; run `build_runner` + `flutter test` after SDK install. |
+| **Phase 3 — Reminders** | Scheduled OS notifications (`Done` / `Snooze` / `Skip`), reboot & battery guidance | Dart contract + UI banner implemented; native plugin wiring pending runner generation. |
+| **Phase 4 — Folders, Notes & Capture** | Collapsible `Favorites`/`Private` tree, block editor, 25 MB files, Android share intent, `Ctrl+Shift+S` hotkey | Tree, block editor, capture sheet, and 25 MB check implemented; native hotkey/share intent hooks documented in `lib/platform/platform_notes.md`. |
+| **Phase 5 — Cloud Sync (Supabase)** | Auth, Postgres migrations, RLS, Storage bucket, ordered outbox push + Realtime `server_seq` pull | Migration (`supabase/migrations/0001_initial_schema.sql`), `ConnectivityMonitor`, `SyncEngine`, and `blocks` conflict test implemented. |
+| **Phase 6 — Search, Export & Installers** | `Ctrl+K` search, Settings, JSON export, Windows `.msi`/`.msix`, macOS `.dmg`, Android `.apk` | Search modal, Settings, JSON export, and packaging templates (`packaging/`) created; release builds pending SDKs. |

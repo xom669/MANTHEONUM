@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WiX Toolset v4 template for classic Windows .msi installer -->
+<!-- Build Flutter first: flutter build windows (release configuration) -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="MANTHEONUM"
+           Manufacturer="MANTHEONUM"
+           Version="0.1.0.0"
+           UpgradeCode="7B2C1B8D-4E56-4A9F-B9C0-2F7D6E123456">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of MANTHEONUM is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="MANTHEONUM">
+        <Directory Id="DATAFOLDER" Name="data" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppShortcutDir" Name="MANTHEONUM" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="*">
+        <File Source="build\windows\x64\runner\Release\mantheonum.exe" KeyPath="yes" />
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="AppShortcutDir"
+                  Name="MANTHEONUM"
+                  Target="[INSTALLFOLDER]mantheonum.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveAppShortcutDir" Directory="AppShortcutDir" On="uninstall" />
+      </Component>
+      <Component Id="FlutterRuntime" Guid="*">
+        <File Source="build\windows\x64\runner\Release\flutter_windows.dll" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="MANTHEONUM" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>
