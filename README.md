@@ -6,15 +6,15 @@ A personal, offline-first workspace for **daily tasks**, **timed reminders**, an
 
 ## Current Progress & Build Level
 
-**Current Milestone: Interactive Web Prototype Complete (Pre-Flutter Stage)**
+**Current Milestone: Interactive Web Prototype Complete & Native Flutter + Supabase Codebase Scaffolded (9/9 Flutter & 9/9 Prototype Tests Passing)**
 
-Because the Flutter / Dart SDK is not yet installed on this development machine, MANTHEONUM has been built first as a **full interactive, local-first React + Vite prototype** (`prototype/`) that implements the v1 data model, schedule rules, design system, and UI flows so everything can be tested in a browser before starting the native Flutter build.
+The native Flutter implementation (`mantheonum/`) and Supabase Postgres migration (`mantheonum/supabase/migrations/0001_initial_schema.sql`) are now built, tested (`9/9` unit tests), and live on `main`. Both Node.js `v26.15.1` and Flutter `3.50.4` / Dart `3.14.4` are installed locally.
 
 | Stage | Status | Details |
 |---|---|---|
 | **1. Specs & Visual Reference** | Done | Product scope, design tokens, offline-first architecture, Postgres/SQLite schema, and Stitch desktop/mobile UI mockups. |
-| **2. Interactive Web Prototype** | Done | Runnable desktop + mobile-preview web app in `prototype/` with real local persistence, outbox queue simulation, unit tests, and Notion/Mindstone-style collapsible folder tree. |
-| **3. Native Flutter + Supabase App** | Not Started | 6-phase native build for Windows, macOS, and Android (Drift SQLite + Riverpod + Supabase) defined in `.MD FILES/prompt.md`. |
+| **2. Interactive Web Prototype** | Done | Runnable desktop + responsive mobile web app in `prototype/` (`9/9` tests, `0` lint warnings, Vite production build verified in browser). |
+| **3. Native Flutter + Supabase App** | Scaffolded & Tested | `mantheonum/` with Drift SQLite (`app_database.g.dart`), Riverpod, connectivity-aware `SyncEngine`, Supabase migration + RLS RPC, bundled fonts, and `9/9` passing Flutter tests. Native desktop/mobile builds require Xcode (macOS), VS C++ (Windows), or Android SDK. |
 
 ---
 
@@ -86,15 +86,21 @@ MANTHEONUM/
   - Drag-and-drop reordering and nesting (`before`, `inside`, `after`) with descendant cycle prevention so a folder cannot be moved inside itself.
   - Resizable tree sidebar handle on desktop (`220px`–`440px`), paired with a full Notion-style block editor (`text`, `checklist`, `code`, `/` block menu, move up/down) and 25 MB file attachment validation.
 
+### 5. Latest Updates (Dec 23–25, 2026)
+- **Native Flutter + Supabase Implementation (`0818a30`)**: Scaffolded `mantheonum/` matching `IMPLEMENTATION_PLAN.md`, including Drift SQLite schema for all 7 synced tables + local `outbox`/`sync_state`, atomic `runWithOutbox()` transactions, `ConnectivityMonitor` + `SyncEngine`, task engine (`once`/`range`/`daily`), folder tree, inline block editor, Quick Capture, Global Search, Settings + JSON export, packaging templates (`.wxs`, `build_dmg.sh`, `key.properties.example`), and `supabase/migrations/0001_initial_schema.sql` (monotonic `server_seq`, single-pass `apply_sync_mutation` RPC, RLS, 25 MB private Storage bucket, Realtime).
+- **Local Tooling, Fonts & Sync Concurrency Fix (`5bb737c`)**: Downloaded the 5 bundled Google Fonts into `mantheonum/assets/fonts/`, resolved 151 Flutter packages and generated `app_database.g.dart` via `build_runner`, fixed `CardThemeData` / `withValues(alpha:)` / `initialValue` / `publishableKey` APIs, fixed `SyncEngine.syncNow()` so concurrent callers await `_activeSyncFuture`, and added `server.fs.strict: false` in `prototype/vite.config.js` to resolve the HTTP `403` error caused by `::d` in the workspace path.
+- **UI Refinements (`783d407`)**: Removed the `Mobile Preview` toggle and desktop mobile-frame wrapper (now switches responsively below `720px`), hid plain-text shortcut badges/labels from toolbar buttons, rail tooltips, and empty-state hints while keeping all keyboard shortcuts active, moved the `Search` button from the left sidebar rail to the top-right header (in both `prototype/` and `mantheonum/`), and added a **Keyboard Shortcuts** card in Settings listing `Ctrl+K / Cmd+K`, `Ctrl+Shift+S / Cmd+Shift+S`, and `Esc`.
+
 ---
 
 ## Verification Status
 
 All checks below have been run on the current prototype codebase (`prototype/`):
-- **Unit tests**: `node --test tests/engine.test.mjs` — **9/9 tests passing** (schedule bounds, soft deletes, stopping daily tasks, streak rules, deterministic log IDs, snooze reminders, weekly momentum, YouTube/Instagram capture & outbox sync, folder cycle prevention, and item+block duplication).
-- **Linter**: `npm run lint` (`oxlint`) — **0 warnings, 0 errors**.
-- **Production build**: `npm run build` (`vite build`) — **succeeded**.
-- **Live browser verification**: Tested in browser across Desktop Today bento, Folders 3-pane hierarchical tree (`PRIVATE`, `FAVORITES`, nested creation, collapse/expand), Mobile Preview (no horizontal overflow), and Mobile Share Sheet with **0 console errors**.
+- **Prototype unit tests**: `node --test tests/engine.test.mjs` — **9/9 tests passing**.
+- **Flutter unit tests**: `flutter test` (inside `mantheonum/`) — **9/9 tests passing** (`task_engine_test.dart` and `sync_and_folder_test.dart`).
+- **Linter**: `oxlint src` — **0 warnings, 0 errors**.
+- **Production build**: `vite build` — **succeeded**.
+- **Live browser verification**: Verified at `http://127.0.0.1:5173/` across `Today` and `Settings` (top-right `Search`, no `Mobile Preview`, hidden shortcut badges, **Keyboard Shortcuts** card in Settings) with **0 console errors**.
 
 ---
 
