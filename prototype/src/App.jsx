@@ -4,11 +4,9 @@ import {
   BellOff,
   FolderOpen,
   Home,
-  Monitor,
   Plus,
   Search,
   Settings,
-  Smartphone,
 } from 'lucide-react';
 import {
   STORAGE_KEY,
@@ -66,7 +64,7 @@ export default function App() {
     typeof window !== 'undefined' ? window.innerWidth : 1280,
   );
 
-  const isMobile = db.settings.previewMode === 'mobile' || windowWidth < 720;
+  const isMobile = windowWidth < 720;
 
   useEffect(() => {
     const onResize = () => setWindowWidth(window.innerWidth);
@@ -652,121 +650,6 @@ export default function App() {
 
   const rootClass = db.settings.reducedMotion ? 'reduced-motion' : '';
 
-  if (db.settings.previewMode === 'mobile' && windowWidth >= 720) {
-    return (
-      <div className={`mobile-frame-outer ${rootClass}`}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="mono-sm" style={{ color: 'var(--muted)' }}>
-            MANTHEONUM • Android Layout Preview
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              applyMutation((draft) => {
-                draft.settings.previewMode = 'desktop';
-              }, { autoSync: false })
-            }
-            className="pill pill-sky"
-          >
-            <Monitor size={14} /> Switch to Desktop
-          </button>
-        </div>
-
-        <div className="mobile-device">
-          {/* Mobile Header */}
-          <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span className="avatar-pill">{initials}</span>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>Hi, {db.settings.userName}!</div>
-                <SyncBadge
-                  syncState={db.sync_state}
-                  outboxCount={db.outbox.length}
-                  offline={db.settings.offline}
-                  onSyncNow={handleSyncNow}
-                  onRetry={handleSyncNow}
-                />
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                type="button"
-                aria-label="Search workspace"
-                onClick={() => setSearchOpen(true)}
-                className="icon-circle"
-                style={{ background: 'var(--pill-light)', color: 'var(--on-pill-light)' }}
-              >
-                <Search size={16} />
-              </button>
-              <button
-                type="button"
-                aria-label="Test reminder"
-                onClick={handleSimulateReminder}
-                className="icon-circle"
-                style={{ background: 'var(--pill-light)', color: 'var(--on-pill-light)', position: 'relative' }}
-              >
-                <Bell size={16} />
-                {dueReminders.length > 0 && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: 6,
-                      right: 6,
-                      width: 8,
-                      height: 8,
-                      borderRadius: 9999,
-                      background: 'var(--coral)',
-                    }}
-                  />
-                )}
-              </button>
-            </div>
-          </header>
-
-          <main style={{ flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden' }}>{pageContent}</main>
-
-          {/* Mobile Bottom Bar: Today, Folders, Add, Settings */}
-          <nav aria-label="Mobile navigation" className="mobile-bottom-nav">
-            <button
-              type="button"
-              onClick={() => setActiveTab('today')}
-              className={`mobile-nav-btn ${activeTab === 'today' ? 'active' : ''}`}
-            >
-              <Home size={18} />
-              Today
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('folders')}
-              className={`mobile-nav-btn ${activeTab === 'folders' ? 'active' : ''}`}
-            >
-              <FolderOpen size={18} />
-              Folders
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileAddMenu(true)}
-              className="mobile-nav-btn"
-            >
-              <Plus size={18} />
-              Add
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('settings')}
-              className={`mobile-nav-btn ${activeTab === 'settings' ? 'active' : ''}`}
-            >
-              <Settings size={18} />
-              Settings
-            </button>
-          </nav>
-        </div>
-
-        {modals}
-      </div>
-    );
-  }
-
   return (
     <div className={`app-shell ${rootClass}`}>
       {/* Desktop Left Icon Rail */}
@@ -795,14 +678,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              aria-label="Search (Ctrl+K)"
-              onClick={() => setSearchOpen(true)}
-              className="rail-btn"
-            >
-              <Search size={19} />
-            </button>
-            <button
-              type="button"
               aria-label="Settings"
               onClick={() => setActiveTab('settings')}
               className={`rail-btn ${activeTab === 'settings' ? 'active' : ''}`}
@@ -815,14 +690,14 @@ export default function App() {
         <div className="rail-stack" style={{ gap: 12 }}>
           <button
             type="button"
-            aria-label="Quick capture (Ctrl+Shift+S)"
+            aria-label="Quick capture"
             onClick={() => {
               setCaptureDefaultFolder(null);
               setCaptureMode('link');
               setCaptureOpen(true);
             }}
             className="rail-add-btn"
-            title="Capture link or note (Ctrl+Shift+S)"
+            title="Capture link or note"
           >
             <Plus size={20} />
           </button>
@@ -868,9 +743,6 @@ export default function App() {
             >
               <Search size={14} />
               Search
-              <span className="pill pill-dark mono-sm" style={{ padding: '2px 7px' }}>
-                Ctrl+K
-              </span>
             </button>
 
             <button
@@ -885,27 +757,7 @@ export default function App() {
             >
               <Plus size={14} />
               Capture
-              <span className="pill pill-dark mono-sm" style={{ padding: '2px 7px' }}>
-                Ctrl+Shift+S
-              </span>
             </button>
-
-            {windowWidth >= 720 && (
-              <button
-                type="button"
-                onClick={() =>
-                  applyMutation((draft) => {
-                    draft.settings.previewMode = 'mobile';
-                  }, { autoSync: false })
-                }
-                className="pill pill-raised"
-                style={{ minHeight: 38 }}
-                title="Preview Android Mobile Layout & Share Sheet"
-              >
-                <Smartphone size={14} />
-                Mobile Preview
-              </button>
-            )}
 
             <button
               type="button"

@@ -233,7 +233,7 @@ export function FoldersView({
         >
           <strong>This folder is empty</strong>
           <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-            Save a link (Ctrl+Shift+S), write a note with blocks, or attach a file up to 25 MB.
+            Save a link, write a note with blocks, or attach a file up to 25 MB.
           </span>
         </div>
       ) : (

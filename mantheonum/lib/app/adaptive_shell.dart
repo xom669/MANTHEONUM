@@ -96,19 +96,10 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell> with WidgetsBindi
                         indicatorColor: MantheonumColors.sky.withValues(alpha: 0.18),
                         leading: Padding(
                           padding: const EdgeInsets.only(top: 12, bottom: 16),
-                          child: Column(
-                            children: [
-                              IconButton(
-                                tooltip: 'Search (Ctrl/Cmd+K)',
-                                icon: const Icon(Icons.search, color: MantheonumColors.sky),
-                                onPressed: _openSearch,
-                              ),
-                              IconButton(
-                                tooltip: 'Quick Capture (Ctrl/Cmd+Shift+S)',
-                                icon: const Icon(Icons.add_circle, color: MantheonumColors.purple),
-                                onPressed: () => showCaptureSheet(context, ref),
-                              ),
-                            ],
+                          child: IconButton(
+                            tooltip: 'Quick Capture',
+                            icon: const Icon(Icons.add_circle, color: MantheonumColors.purple),
+                            onPressed: () => showCaptureSheet(context, ref),
                           ),
                         ),
                         destinations: const [
@@ -130,7 +121,33 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell> with WidgetsBindi
                         ],
                       ),
                       const VerticalDivider(width: 1),
-                      Expanded(child: pages[_tabIndex]),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Container(
+                              height: 48,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              decoration: const BoxDecoration(
+                                color: MantheonumColors.surface,
+                                border: Border(
+                                  bottom: BorderSide(color: MantheonumColors.border),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Spacer(),
+                                  IconButton(
+                                    tooltip: 'Search',
+                                    icon: const Icon(Icons.search, color: MantheonumColors.sky),
+                                    onPressed: _openSearch,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(child: pages[_tabIndex]),
+                          ],
+                        ),
+                      ),
                     ],
                   )
                 : Stack(

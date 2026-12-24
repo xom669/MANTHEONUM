@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Cloud, CloudOff, Download, RefreshCw, RotateCcw, Trash2, User } from 'lucide-react';
+import { Bell, Cloud, CloudOff, Download, Keyboard, RefreshCw, RotateCcw, Trash2, User } from 'lucide-react';
 
 export function SettingsView({
   db,
@@ -200,6 +200,51 @@ export function SettingsView({
           >
             <Trash2 size={15} /> Clear All (Test First-Run Empty State)
           </button>
+        </div>
+      </section>
+
+      {/* Keyboard Shortcuts Reference */}
+      <section className="bento-card card-dark col-12">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="icon-circle" style={{ background: 'var(--raised)', color: 'var(--sky)' }}>
+            <Keyboard size={18} />
+          </span>
+          <div>
+            <h2 className="title-md">KEYBOARD SHORTCUTS</h2>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+              Active shortcuts (hidden from main toolbar)
+            </span>
+          </div>
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: 10,
+          }}
+        >
+          {[
+            { action: 'Global search', keys: 'Ctrl+K / Cmd+K' },
+            { action: 'Quick capture', keys: 'Ctrl+Shift+S / Cmd+Shift+S' },
+            { action: 'Close modal', keys: 'Esc' },
+          ].map((s) => (
+            <div
+              key={s.action}
+              className="nested-box"
+              style={{
+                background: 'var(--raised)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <span style={{ fontSize: 13, fontWeight: 500 }}>{s.action}</span>
+              <span className="pill pill-dark mono-sm" style={{ padding: '3px 8px' }}>
+                {s.keys}
+              </span>
+            </div>
+          ))}
         </div>
       </section>
     </div>

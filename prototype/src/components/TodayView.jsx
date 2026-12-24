@@ -503,7 +503,7 @@ export function TodayView({
         <div>
           <h2 className="title-lg">SAVED CAPTURES</h2>
           <p className="mono-sm" style={{ margin: '2px 0 0' }}>
-            Ctrl+Shift+S • Share Sheet
+            Links, Notes &amp; Files
           </p>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -533,7 +533,7 @@ export function TodayView({
           <div className="nested-box" style={{ background: 'var(--card)', color: 'var(--text)' }}>
             <div style={{ fontWeight: 600 }}>No saved links or files yet</div>
             <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-              Press Ctrl+Shift+S or tap + to save a YouTube, Instagram, or web link.
+              Tap + to save a YouTube, Instagram, or web link.
             </div>
           </div>
         ) : (

@@ -101,6 +101,34 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        BentoCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('KEYBOARD SHORTCUTS', style: MantheonumTheme.displayTitle(16)),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Global search'),
+                  Text('Ctrl+K / Cmd+K', style: MantheonumTheme.monoMetric(12, MantheonumColors.sky)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Quick capture'),
+                  Text(
+                    'Ctrl+Shift+S / Cmd+Shift+S',
+                    style: MantheonumTheme.monoMetric(12, MantheonumColors.purple),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
