@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/local/app_database.dart';
+
+/// Debounce window for continuous note-block typing: keystrokes are coalesced
+/// into a single `apply_sync_mutation` RPC call instead of one per keystroke.
+const Duration _blockEditDebounce = Duration(milliseconds: 600);
 
 /// Inline Notion-style block editor supporting `text`, `checklist`, and `code`
 /// blocks, `/` insert menu, reorder, delete, and conflict-copy visibility.
@@ -99,18 +104,69 @@ class BlockEditor extends ConsumerWidget {
   }
 }
 
-class _BlockTile extends ConsumerWidget {
+class _BlockTile extends ConsumerStatefulWidget {
   const _BlockTile({required this.block});
   final Block block;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final content = Map<String, dynamic>.from(jsonDecode(block.contentJson) as Map);
+  ConsumerState<_BlockTile> createState() => _BlockTileState();
+}
+
+class _BlockTileState extends ConsumerState<_BlockTile> {
+  Timer? _debounce;
+  final _focusNode = FocusNode();
+  late String _text;
+
+  @override
+  void initState() {
+    super.initState();
+    final content = Map<String, dynamic>.from(jsonDecode(widget.block.contentJson) as Map);
+    _text = content['text'] as String? ?? '';
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) _flushAndWrite();
+  }
+
+  void _scheduleUpdate(Map<String, dynamic> content) {
+    _debounce?.cancel();
+    _debounce = Timer(_blockEditDebounce, () {
+      if (!mounted) return;
+      _debounce = null;
+      ref.read(folderRepositoryProvider).updateBlock(
+        blockId: widget.block.id,
+        content: content,
+      );
+    });
+  }
+
+  void _flushAndWrite() {
+    _debounce?.cancel();
+    _debounce = null;
+    final content = Map<String, dynamic>.from(jsonDecode(widget.block.contentJson) as Map);
+    ref.read(folderRepositoryProvider).updateBlock(
+      blockId: widget.block.id,
+      content: {...content, 'text': _text},
+    );
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Map<String, dynamic>.from(jsonDecode(widget.block.contentJson) as Map);
     final isConflictCopy = content.containsKey('conflictCopyOf');
     final repo = ref.read(folderRepositoryProvider);
 
     Widget editor;
-    if (block.type == 'checklist') {
+    if (widget.block.type == 'checklist') {
       final checked = content['checked'] == true;
       editor = Row(
         children: [
@@ -118,27 +174,27 @@ class _BlockTile extends ConsumerWidget {
             value: checked,
             activeColor: MantheonumColors.sage,
             onChanged: (v) => repo.updateBlock(
-              blockId: block.id,
+              blockId: widget.block.id,
               content: {...content, 'checked': v ?? false},
             ),
           ),
           Expanded(
             child: TextFormField(
-              key: ValueKey('${block.id}-${block.version}'),
+              key: ValueKey('${widget.block.id}-${widget.block.version}'),
               initialValue: content['text'] as String? ?? '',
               decoration: const InputDecoration(
                 hintText: 'Checklist item...',
                 border: InputBorder.none,
               ),
               onFieldSubmitted: (text) => repo.updateBlock(
-                blockId: block.id,
+                blockId: widget.block.id,
                 content: {...content, 'text': text},
               ),
             ),
           ),
         ],
       );
-    } else if (block.type == 'code') {
+    } else if (widget.block.type == 'code') {
       editor = Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
@@ -147,7 +203,7 @@ class _BlockTile extends ConsumerWidget {
           border: Border.all(color: MantheonumColors.border),
         ),
         child: TextFormField(
-          key: ValueKey('${block.id}-${block.version}'),
+          key: ValueKey('${widget.block.id}-${widget.block.version}'),
           initialValue: content['code'] as String? ?? '',
           minLines: 2,
           maxLines: 12,
@@ -158,22 +214,32 @@ class _BlockTile extends ConsumerWidget {
             filled: false,
           ),
           onFieldSubmitted: (code) => repo.updateBlock(
-            blockId: block.id,
+            blockId: widget.block.id,
             content: {...content, 'code': code},
           ),
         ),
       );
     } else {
       editor = TextFormField(
-        key: ValueKey('${block.id}-${block.version}'),
-        initialValue: content['text'] as String? ?? '',
+        key: ValueKey('${widget.block.id}-${widget.block.version}'),
+        initialValue: _text,
         minLines: 1,
         maxLines: 10,
-        decoration: const InputDecoration(hintText: 'Type text...'),
-        onFieldSubmitted: (text) => repo.updateBlock(
-          blockId: block.id,
-          content: {...content, 'text': text},
-        ),
+        focusNode: _focusNode,
+        decoration: const InputDecoration(hintText: 'Type text...', border: InputBorder.none),
+        onChanged: (text) {
+          _text = text;
+          _scheduleUpdate({...content, 'text': text});
+        },
+        onFieldSubmitted: (text) {
+          _text = text;
+          _debounce?.cancel();
+          _debounce = null;
+          repo.updateBlock(
+            blockId: widget.block.id,
+            content: {...content, 'text': text},
+          );
+        },
       );
     }
 
@@ -195,7 +261,7 @@ class _BlockTile extends ConsumerWidget {
             IconButton(
               tooltip: 'Delete block',
               icon: const Icon(Icons.delete_outline, size: 16, color: MantheonumColors.textMuted),
-              onPressed: () => repo.softDeleteBlock(block.id),
+              onPressed: () => repo.softDeleteBlock(widget.block.id),
             ),
           ],
         ),

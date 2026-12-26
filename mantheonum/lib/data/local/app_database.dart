@@ -125,6 +125,28 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Wipes every synced table, the outbox, and resets the sync cursor to 0.
+  /// Used on sign-out so cached data never leaks between users on a shared
+  /// device; the next sign-in pulls fresh from `server_seq = 0`.
+  Future<void> clearAllSyncedData() async {
+    await transaction(() async {
+      await delete(itemTags).go();
+      await delete(blocks).go();
+      await delete(items).go();
+      await delete(taskLogs).go();
+      await delete(tags).go();
+      await delete(folders).go();
+      await delete(tasks).go();
+      await delete(outboxEntries).go();
+      await update(syncStateRows).write(const SyncStateRowsCompanion(
+        id: Value('primary'),
+        lastServerSeq: Value(0),
+        lastSyncedAt: Value(null),
+        lastError: Value(null),
+      ));
+    });
+  }
+
   /// Applies a remote row from Supabase pull or RPC response without enqueuing
   /// back into the outbox (prevents infinite echo loops).
   Future<void> upsertRemoteRow(String tableName, Map<String, dynamic> row) async {

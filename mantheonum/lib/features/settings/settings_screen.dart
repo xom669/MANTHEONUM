@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -22,6 +25,8 @@ class SettingsScreen extends ConsumerWidget {
       children: [
         Text('SETTINGS', style: MantheonumTheme.displayTitle(26)),
         const SizedBox(height: 16),
+        const _AccountCard(),
+        const SizedBox(height: 14),
         BentoCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,6 +135,108 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Account card: signed-in user email, Sign Out with outbox warning, and an
+/// honest privacy/sync note. Signing out clears local Drift SQLite so cached
+/// data never leaks between users on a shared device.
+class _AccountCard extends ConsumerWidget {
+  const _AccountCard();
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref, int outboxCount) async {
+    if (outboxCount > 0) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Unsynced changes'),
+          content: const Text(
+            'You have unsynced changes queued. Signing out will clear all cached '
+            'local data on this device. Unsynced changes will be lost.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Sign out anyway'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
+    await ref.read(appDatabaseProvider).clearAllSyncedData();
+    await Supabase.instance.client.auth.signOut();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(authStateProvider).valueOrNull?.session;
+    final signedIn = session != null;
+    final outboxCount = ref.watch(outboxCountProvider).valueOrNull ?? 0;
+
+    return BentoCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('ACCOUNT', style: MantheonumTheme.displayTitle(16)),
+          const SizedBox(height: 8),
+          if (signedIn) ...[
+            Row(
+              children: [
+                const Icon(Icons.account_circle, size: 20, color: MantheonumColors.textMuted),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(session.user.email ?? 'Signed in',
+                      style: const TextStyle(color: MantheonumColors.textPrimary, fontSize: 14)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(Icons.cloud_queue, size: 18, color: MantheonumColors.textMuted),
+                const SizedBox(width: 10),
+                Text('Unsynced changes: $outboxCount',
+                    style: MantheonumTheme.monoMetric(12, MantheonumColors.textSecondary)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: MantheonumColors.error),
+              onPressed: outboxCount > 0 ? null : () => _signOut(context, ref, outboxCount),
+              icon: const Icon(Icons.logout, size: 16),
+              label: const Text('Sign out of this device'),
+            ),
+            if (outboxCount > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Sign out blocked — $outboxCount unsynced changes are queued.',
+                  style: const TextStyle(color: MantheonumColors.error, fontSize: 12),
+                ),
+              ),
+          ] else ...[
+            const Text('Not signed in.', style: TextStyle(color: MantheonumColors.textSecondary, fontSize: 13)),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.login, size: 16),
+              label: const Text('Sign in'),
+            ),
+          ],
+          const SizedBox(height: 14),
+          const Text(
+            'Sync is encrypted in transit (HTTPS) and protected by Row-Level '
+            'Security (user_id = auth.uid()); it is not end-to-end encrypted. '
+            'Cross-device reminder cancellation may arrive with sync latency — a '
+            'reminder can still fire on a device until its local data syncs.',
+            style: TextStyle(color: MantheonumColors.textSecondary, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 }

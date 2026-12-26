@@ -35,9 +35,14 @@ final remoteDataSourceProvider = Provider<RemoteSyncDataSource?>((ref) {
   }
 });
 
+final authStateProvider = StreamProvider<AuthState>((ref) {
+  if (!SupabaseConfig.isConfigured) return const Stream<AuthState>.empty();
+  return Supabase.instance.client.auth.onAuthStateChange;
+});
+
 final currentUserIdProvider = Provider<String>((ref) {
-  final remote = ref.watch(remoteDataSourceProvider);
-  return remote?.currentUserId ?? AppDatabase.localFallbackUserId;
+  final session = ref.watch(authStateProvider).valueOrNull?.session;
+  return session?.user.id ?? AppDatabase.localFallbackUserId;
 });
 
 final syncEngineProvider = Provider<SyncEngine>((ref) {

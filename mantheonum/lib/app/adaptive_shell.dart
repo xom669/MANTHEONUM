@@ -27,6 +27,20 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell> with WidgetsBindi
     Future.microtask(() async {
       await ref.read(folderRepositoryProvider).ensureInboxFolder();
       await ref.read(syncEngineProvider).start();
+      await ref.read(reminderServiceProvider).init();
+
+      final reminders = ref.read(reminderServiceProvider);
+      reminders.onNotificationAction = (taskId, logDate, action) async {
+        final repo = ref.read(taskRepositoryProvider);
+        switch (action) {
+          case 'action_done':
+            await repo.setTaskLogStatus(taskId: taskId, logDate: logDate, status: 'done');
+          case 'action_skip':
+            await repo.setTaskLogStatus(taskId: taskId, logDate: logDate, status: 'skipped');
+          case 'action_snooze_15':
+            await repo.snoozeTask(taskId: taskId, logDate: logDate);
+        }
+      };
     });
   }
 

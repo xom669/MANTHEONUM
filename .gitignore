@@ -15,6 +15,7 @@ ehthumbs.db
 .env
 .env.local
 .env.*.local
+SUPABASE_AUTHS.md
 
 # Logs & temporary files
 *.log

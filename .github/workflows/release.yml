@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.set-env.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Get dependencies
+        working-directory: mantheonum
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: mantheonum
+        run: flutter build apk --release --dart-define-from-file=.env.local
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Set artifact name
+        id: set-env
+        run: echo "artifact=mantheonum.apk" >> $GITHUB_OUTPUT
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mantheonum-android-apk
+          path: mantheonum/build/app/outputs/flutter-apk/app-release.apk
+
+  build-macos:
+    runs-on: macos-latest
+    outputs:
+      artifact: ${{ steps.set-env.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+
+      - name: Install CocoaPods
+        run: brew install cocoapods
+
+      - name: Get dependencies
+        working-directory: mantheonum
+        run: flutter pub get
+
+      - name: Build release macOS app
+        working-directory: mantheonum
+        run: flutter build macos --release --dart-define-from-file=.env.local
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Build DMG
+        working-directory: mantheonum
+        run: bash packaging/macos/build_dmg.sh
+
+      - name: Set artifact name
+        id: set-env
+        run: echo "artifact=MANTHEONUM.dmg" >> $GITHUB_OUTPUT
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: mantheonum-macos-dmg
+          path: mantheonum/packaging/macos/MANTHEONUM.dmg
+
+  build-windows:
+    runs-on: windows-latest
+    outputs:
+      artifact: ${{ steps.set-env.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+
+      - name: Install WiX v4
+        run: winget install WiXToolset.WiX39 2>$null || true
+
+      - name: Install Windows C++ build tools
+        run: choco install visualstudio2019buildtools -y --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools" 2>$null || true
+
+      - name: Get dependencies
+        working-directory: mantheonum
+        run: flutter pub get
+
+      - name: Build release Windows app
+        working-directory: mantheonum
+        run: flutter build windows --release --dart-define-from-file=.env.local
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Build MSI
+        working-directory: mantheonum
+        run: |
+          candle.exe packaging/windows/mantheonum.wxs -ext WixUtilExtension -out mantheonum.wixobj
+          light.exe mantheonum.wixobj -ext WixUIExtension -ext WixUtilExtension -out packaging/windows/MANTHEONUM.msi
+
+      - name: Set artifact name
+        id: set-env
+        run: echo "artifact=MANTHEONUM.msi" >> $GITHUB_OUTPUT
+
+      - name: Upload MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: mantheonum-windows-msi
+          path: mantheonum/packaging/windows/MANTHEONUM.msi

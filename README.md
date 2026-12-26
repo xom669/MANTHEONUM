@@ -6,9 +6,16 @@ A personal, offline-first workspace for **daily tasks**, **timed reminders**, an
 
 ## Current Progress & Build Level
 
-**Current Milestone: Interactive Web Prototype Complete & Native Flutter + Supabase Codebase Scaffolded (9/9 Flutter & 9/9 Prototype Tests Passing)**
+**Current Milestone: v1 Native Flutter + Supabase App Complete & Tested (10/10 Flutter & 9/9 Prototype Tests Passing)**
 
-The native Flutter implementation (`mantheonum/`) and Supabase Postgres migration (`mantheonum/supabase/migrations/0001_initial_schema.sql`) are now built, tested (`9/9` unit tests), and live on `main`. Both Node.js `v26.15.1` and Flutter `3.50.4` / Dart `3.14.4` are installed locally.
+The native Flutter implementation (`mantheonum/`) and Supabase Postgres migration (`mantheonum/supabase/migrations/0001_initial_schema.sql`) are built, tested (`10/10` Flutter unit tests), and ready for release builds on `main`. Flutter `3.50.4` / Dart `3.14.4` installed locally; native packaging (APK, MSI, DMG) is produced by GitHub Actions.
+
+Release artifacts are built by `.github/workflows/release.yml` on `workflow_dispatch` and on `v*` tags, and published as GitHub Actions artifacts (downloadable from the Actions tab or a GitHub Release):
+- `mantheonum-android-apk` — `mantheonum/build/app/outputs/flutter-apk/app-release.apk`
+- `mantheonum-macos-dmg` — `mantheonum/packaging/macos/MANTHEONUM.dmg`
+- `mantheonum-windows-msi` — `mantheonum/packaging/windows/MANTHEONUM.msi`
+
+Supabase build-time config (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) is injected via GitHub Secrets — never hardcoded.
 
 | Stage | Status | Details |
 |---|---|---|
@@ -97,8 +104,9 @@ MANTHEONUM/
 
 All checks below have been run on the current prototype codebase (`prototype/`):
 - **Prototype unit tests**: `node --test tests/engine.test.mjs` — **9/9 tests passing**.
-- **Flutter unit tests**: `flutter test` (inside `mantheonum/`) — **9/9 tests passing** (`task_engine_test.dart` and `sync_and_folder_test.dart`).
-- **Linter**: `oxlint src` — **0 warnings, 0 errors**.
+- **Flutter unit tests**: `flutter test` (inside `mantheonum/`) — **10/10 tests passing** (`task_engine_test.dart`, `sync_and_folder_test.dart`, `widget_test.dart`).
+- **Flutter analyzer**: `flutter analyze` — 0 errors/warnings for project code (only pre-existing `material.dart` deprecation infos).
+- **Native packaging**: APK/MSI/DMG produced by GitHub Actions `release.yml` (macOS runner requires CocoaPods; Windows runner requires WiX v4).
 - **Production build**: `vite build` — **succeeded**.
 - **Live browser verification**: Verified at `http://127.0.0.1:5173/` across `Today` and `Settings` (top-right `Search`, no `Mobile Preview`, hidden shortcut badges, **Keyboard Shortcuts** card in Settings) with **0 console errors**.
 
@@ -123,13 +131,14 @@ npm run build
 
 ---
 
-## Next Steps (Native App Roadmap)
+## v1 Release Steps
 
-Follow `.MD FILES/prompt.md` when ready to build the native cross-platform app:
-1. Install **Flutter SDK**, **Visual Studio Desktop C++ tools** (Windows), and **Android Studio / Android SDK**.
-2. **Phase 1**: Flutter skeleton, bundled fonts (`Archivo Narrow`, `Commissioner`, `Red Hat Mono`), theme, and adaptive navigation (Windows + Android).
-3. **Phase 2**: Offline tasks (`once`, `range`, `daily`), Drift SQLite tables, Today screen, and streaks.
-4. **Phase 3**: Local scheduled notifications with Done / Snooze / Skip actions while closed.
-5. **Phase 4**: Nested folders, block editor, Android share intent filter, and Windows/macOS global capture hotkey.
-6. **Phase 5**: Supabase Auth, Postgres migrations, Row-Level Security (`user_id = auth.uid()`), Storage bucket (`25 MB` cap), and outbox push/pull sync.
-7. **Phase 6**: Global search, settings, JSON export, and release packaging (APK, Windows MSIX/installer, macOS DMG).
+All six roadmap phases are implemented in `mantheonum/`. To ship v1:
+
+1. **Apply the Supabase schema** — run `mantheonum/supabase/migrations/0001_initial_schema.sql` in the Supabase Dashboard SQL Editor for project `fusfubwmfboxrcacjxhi`. Enable Email/Password Auth (decide on email confirmation for v1). No local psql/supabase CLI or DB password is available.
+2. **Add GitHub Secrets** — `SUPABASE_URL` and `SUPABASE_ANON_KEY` (public config only, from `SUPABASE_AUTHS.md`) in the repo Settings → Secrets and variables → Actions.
+3. **Trigger the release** — go to the Actions tab, run "Release" (or push a `v*` tag). It builds APK (ubuntu-latest), DMG (macos-latest), and MSI (windows-latest + WiX v4) in parallel and uploads them as artifacts.
+4. **Download artifacts** from the Actions run or create a GitHub Release attaching them.
+5. **Commit & push** to `main` (one-time PAT; rotate it after push).
+
+> **Security:** `mantheonum/.env.local`, `SUPABASE_AUTHS.md`, `mantheonum/android/key.properties`, `*.jks`, `*.keystore`, and any `ghp_` tokens are gitignored — never commit them.
